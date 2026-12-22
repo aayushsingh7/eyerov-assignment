@@ -3,23 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { FiEdit2, FiLogOut, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
 import Button from '../components/ui/Button';
 import DropDown from '../components/ui/DropDown';
-
-const TYPE_OPTIONS = [
-  'ROV',
-  'Thruster',
-  'Camera',
-  'Sensor',
-  'Battery',
-  'Tether',
-  'Other',
-];
-
-const STATUS_OPTIONS = [
-  'Available',
-  'In Use',
-  'Maintenance',
-  'Out of Service',
-];
+import ConfirmModal from '../components/equipment/ConfirmModal';
+import EquipmentModal, {
+  STATUS_OPTIONS,
+  TYPE_OPTIONS,
+} from '../components/equipment/EquipmentModal';
 
 const STATUS_STYLES = {
   Available: 'bg-green-50 text-green-700 border-green-200',
@@ -28,19 +16,73 @@ const STATUS_STYLES = {
   'Out of Service': 'bg-red-50 text-red-700 border-red-200',
 };
 
+const demoData = [
+  {
+    _id: '1',
+    name: 'BlueROV Thruster T200',
+    type: 'Thruster',
+    status: 'Available',
+    updatedAt: '2 mins ago',
+  },
+  {
+    _id: '2',
+    name: '4K Underwater Camera',
+    type: 'Camera',
+    status: 'In Use',
+    updatedAt: '14 mins ago',
+  },
+  {
+    _id: '3',
+    name: 'Depth Pressure Sensor',
+    type: 'Sensor',
+    status: 'Maintenance',
+    updatedAt: '1 hour ago',
+  },
+  {
+    _id: '4',
+    name: 'Tether Reel 150m',
+    type: 'Tether',
+    status: 'Out of Service',
+    updatedAt: 'Yesterday',
+  },
+];
+
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [items, setItems] = useState([]);
+  const [items] = useState(demoData);
   const [isLive] = useState(false);
 
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
 
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [deletingItem, setDeletingItem] = useState(null);
+
   const handleStatusChange = () => {};
+
+  const handleSave = () => {
+    setModalOpen(false);
+    setEditingItem(null);
+  };
+
+  const handleDelete = () => {
+    setDeletingItem(null);
+  };
 
   const handleLogout = () => {
     navigate('/login');
+  };
+
+  const openAddModal = () => {
+    setEditingItem(null);
+    setModalOpen(true);
+  };
+
+  const openEditModal = (item) => {
+    setEditingItem(item);
+    setModalOpen(true);
   };
 
   const filteredItems = items;
@@ -57,6 +99,9 @@ const Dashboard = () => {
       <header className="bg-surface border-b border-border sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-brand text-white inline-flex items-center justify-center text-sm font-bold tracking-tight">
+              ER
+            </span>
             <span className="text-base sm:text-lg font-bold tracking-tight text-ink">
               EyeROV Equipment Tracker
             </span>
@@ -153,7 +198,11 @@ const Dashboard = () => {
             />
           </div>
 
-          <Button variant="primary" className="py-2 text-sm">
+          <Button
+            variant="primary"
+            onClick={openAddModal}
+            className="py-2 text-sm"
+          >
             <FiPlus size={16} />
             Add Equipment
           </Button>
@@ -224,6 +273,7 @@ const Dashboard = () => {
                         <div className="inline-flex items-center gap-3">
                           <button
                             type="button"
+                            onClick={() => openEditModal(item)}
                             className="inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-brand cursor-pointer"
                           >
                             <FiEdit2 size={14} />
@@ -231,6 +281,7 @@ const Dashboard = () => {
                           </button>
                           <button
                             type="button"
+                            onClick={() => setDeletingItem(item)}
                             className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700 cursor-pointer"
                           >
                             <FiTrash2 size={14} />
@@ -246,6 +297,28 @@ const Dashboard = () => {
           </div>
         </section>
       </main>
+
+      <EquipmentModal
+        isOpen={modalOpen}
+        initialData={editingItem}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingItem(null);
+        }}
+        onSave={handleSave}
+      />
+
+      <ConfirmModal
+        isOpen={Boolean(deletingItem)}
+        title="Delete Equipment"
+        message={
+          deletingItem
+            ? `Are you sure you want to delete "${deletingItem.name}"? This action cannot be undone.`
+            : ''
+        }
+        onCancel={() => setDeletingItem(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 };

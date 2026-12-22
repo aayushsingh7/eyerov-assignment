@@ -1,12 +1,14 @@
 import { FiChevronDown } from 'react-icons/fi';
 
 const DropDown = ({
+  id,
   value,
   onChange,
   options = [],
   placeholder,
   disabled = false,
   variant = 'default',
+  fullWidth = false,
   className = '',
 }) => {
   const variantClass =
@@ -15,8 +17,13 @@ const DropDown = ({
       : 'appearance-none input py-2 pr-8 text-sm bg-surface cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
 
   return (
-    <div className={`relative inline-block ${variant === 'default' ? 'w-full sm:w-auto' : ''}`}>
+    <div
+      className={`relative ${
+        fullWidth ? 'block w-full' : variant === 'default' ? 'inline-block w-full sm:w-auto' : 'inline-block'
+      }`}
+    >
       <select
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
