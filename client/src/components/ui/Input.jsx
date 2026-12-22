@@ -29,7 +29,7 @@ const Input = ({
           }`}
           {...props}
         />
-        {(isPassword && props.value.length > 0) && (
+        {isPassword && (
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
