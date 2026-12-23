@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import { Server } from 'socket.io';
 import authRoutes from './routes/auth.route.js';
 import equipmentRoutes from './routes/equipment.route.js';
+import activityRoutes from './routes/activity.route.js';
 
 dotenv.config();
 
@@ -35,6 +36,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/equipment', equipmentRoutes);
+app.use('/api/activities', activityRoutes);
 
 const io = new Server(server, {
   cors: {

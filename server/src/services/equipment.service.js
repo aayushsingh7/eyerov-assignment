@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Equipment from '../models/equipment.model.js';
+import { createActivity } from './activity.service.js';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -80,6 +81,12 @@ export const getEquipmentById = async (id) => {
 
 export const createEquipment = async ({ name, type, status, updatedBy }) => {
   const item = await Equipment.create({ name, type, status, updatedBy });
+  await createActivity({
+    user: updatedBy,
+    equipment: item._id,
+    equipmentName: item.name,
+    action: 'created',
+  });
   return item.populate('updatedBy', 'name email');
 };
 
@@ -88,6 +95,13 @@ export const updateEquipment = async (
   { name, type, status, updatedBy }
 ) => {
   validateId(id);
+
+  const existing = await Equipment.findById(id);
+  if (!existing) {
+    const error = new Error('Equipment not found');
+    error.statusCode = 404;
+    throw error;
+  }
 
   const updates = {};
   if (name !== undefined) updates.name = name;
@@ -100,16 +114,43 @@ export const updateEquipment = async (
     runValidators: true,
   }).populate('updatedBy', 'name email');
 
-  if (!item) {
-    const error = new Error('Equipment not found');
-    error.statusCode = 404;
-    throw error;
+  const changes = [];
+  if (existing.name !== item.name) {
+    changes.push({
+      field: 'name',
+      oldValue: existing.name,
+      newValue: item.name,
+    });
+  }
+  if (existing.type !== item.type) {
+    changes.push({
+      field: 'type',
+      oldValue: existing.type,
+      newValue: item.type,
+    });
+  }
+  if (existing.status !== item.status) {
+    changes.push({
+      field: 'status',
+      oldValue: existing.status,
+      newValue: item.status,
+    });
+  }
+
+  if (changes.length > 0) {
+    await createActivity({
+      user: updatedBy,
+      equipment: item._id,
+      equipmentName: item.name,
+      action: 'updated',
+      changes,
+    });
   }
 
   return item;
 };
 
-export const deleteEquipment = async (id) => {
+export const deleteEquipment = async (id, userId) => {
   validateId(id);
   const item = await Equipment.findByIdAndDelete(id);
   if (!item) {
@@ -117,5 +158,13 @@ export const deleteEquipment = async (id) => {
     error.statusCode = 404;
     throw error;
   }
+
+  await createActivity({
+    user: userId,
+    equipment: item._id,
+    equipmentName: item.name,
+    action: 'deleted',
+  });
+
   return item;
 };

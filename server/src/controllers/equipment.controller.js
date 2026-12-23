@@ -94,7 +94,7 @@ export const editEquipment = async (req, res) => {
 
 export const removeEquipment = async (req, res) => {
   try {
-    const item = await deleteEquipment(req.params.id);
+    const item = await deleteEquipment(req.params.id, req.user._id);
     req.app.get('io')?.to('equipment').emit('equipment:deleted', { _id: item._id });
     return res.status(200).json({ message: 'Equipment deleted', _id: item._id });
   } catch (err) {
