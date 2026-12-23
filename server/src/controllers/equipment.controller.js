@@ -75,14 +75,13 @@ export const editEquipment = async (req, res) => {
     const io = req.app.get('io');
 
     if (io) {
-      const detailsChanged =
-        previous.name !== item.name || previous.type !== item.type;
-      const statusChanged = previous.status !== item.status;
+      const hasChanges =
+        previous.name !== item.name ||
+        previous.type !== item.type ||
+        previous.status !== item.status;
 
-      if (detailsChanged) {
+      if (hasChanges) {
         io.to('equipment').emit('equipment:updated', item);
-      } else if (statusChanged) {
-        io.to('equipment').emit('equipment:status-changed', item);
       }
     }
 

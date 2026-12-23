@@ -144,13 +144,11 @@ const Dashboard = () => {
 
     socket.on('equipment:created', handleCreated);
     socket.on('equipment:updated', handleUpdated);
-    socket.on('equipment:status-changed', handleUpdated);
     socket.on('equipment:deleted', handleDeleted);
 
     return () => {
       socket.off('equipment:created', handleCreated);
       socket.off('equipment:updated', handleUpdated);
-      socket.off('equipment:status-changed', handleUpdated);
       socket.off('equipment:deleted', handleDeleted);
     };
   }, [loadEquipment, loadStats]);
