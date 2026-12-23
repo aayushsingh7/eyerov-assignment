@@ -43,7 +43,10 @@ const io = new Server(server, {
   },
 });
 
+app.set('io', io);
+
 io.on('connection', (socket) => {
+  socket.join('equipment');
   console.log('Socket connected:', socket.id);
 
   socket.on('disconnect', () => {

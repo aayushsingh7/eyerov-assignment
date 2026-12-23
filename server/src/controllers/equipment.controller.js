@@ -50,6 +50,7 @@ export const addEquipment = async (req, res) => {
       return res.status(400).json({ message: 'Name and type are required' });
     }
     const item = await createEquipment({ name, type, status });
+    req.app.get('io')?.to('equipment').emit('equipment:created', item);
     return res.status(201).json(item);
   } catch (err) {
     return handleError(res, err);
@@ -59,7 +60,22 @@ export const addEquipment = async (req, res) => {
 export const editEquipment = async (req, res) => {
   try {
     const { name, type, status } = req.body;
+    const previous = await getEquipmentById(req.params.id);
     const item = await updateEquipment(req.params.id, { name, type, status });
+    const io = req.app.get('io');
+
+    if (io) {
+      const detailsChanged =
+        previous.name !== item.name || previous.type !== item.type;
+      const statusChanged = previous.status !== item.status;
+
+      if (detailsChanged) {
+        io.to('equipment').emit('equipment:updated', item);
+      } else if (statusChanged) {
+        io.to('equipment').emit('equipment:status-changed', item);
+      }
+    }
+
     return res.status(200).json(item);
   } catch (err) {
     return handleError(res, err);
@@ -69,6 +85,7 @@ export const editEquipment = async (req, res) => {
 export const removeEquipment = async (req, res) => {
   try {
     const item = await deleteEquipment(req.params.id);
+    req.app.get('io')?.to('equipment').emit('equipment:deleted', { _id: item._id });
     return res.status(200).json({ message: 'Equipment deleted', _id: item._id });
   } catch (err) {
     return handleError(res, err);

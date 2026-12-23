@@ -53,7 +53,7 @@ const Dashboard = () => {
   const [deletingItem, setDeletingItem] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-    useEffect(() => {
+  useEffect(() => {
     // socket.io
     const handleConnect = () => setIsLive(true);
     const handleDisconnect = () => setIsLive(false);
@@ -119,6 +119,37 @@ const Dashboard = () => {
   useEffect(() => {
     loadStats();
   }, [loadStats]);
+
+  useEffect(() => {
+    const handleCreated = () => {
+      loadEquipment();
+      loadStats();
+    };
+
+    const handleUpdated = (updated) => {
+      setItems((prev) =>
+        prev.map((row) => (row._id === updated._id ? updated : row))
+      );
+      loadStats();
+    };
+
+    const handleDeleted = () => {
+      loadEquipment();
+      loadStats();
+    };
+
+    socket.on('equipment:created', handleCreated);
+    socket.on('equipment:updated', handleUpdated);
+    socket.on('equipment:status-changed', handleUpdated);
+    socket.on('equipment:deleted', handleDeleted);
+
+    return () => {
+      socket.off('equipment:created', handleCreated);
+      socket.off('equipment:updated', handleUpdated);
+      socket.off('equipment:status-changed', handleUpdated);
+      socket.off('equipment:deleted', handleDeleted);
+    };
+  }, [loadEquipment, loadStats]);
 
   const handleRowUpdated = (updated) => {
     setItems((prev) =>
