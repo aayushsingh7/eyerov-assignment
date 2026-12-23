@@ -41,7 +41,6 @@ const Dashboard = () => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [isLive, setIsLive] = useState(socket.connected);
 
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -58,20 +57,9 @@ const Dashboard = () => {
   const [activityOpen, setActivityOpen] = useState(false);
 
   useEffect(() => {
-    // socket.io
-    const handleConnect = () => setIsLive(true);
-    const handleDisconnect = () => setIsLive(false);
-
-    socket.on('connect', handleConnect);
-    socket.on('disconnect', handleDisconnect);
-    socket.on('connect_error', handleDisconnect);
-
     socket.connect();
 
     return () => {
-      socket.off('connect', handleConnect);
-      socket.off('disconnect', handleDisconnect);
-      socket.off('connect_error', handleDisconnect);
       socket.disconnect();
     };
   }, []);
@@ -132,7 +120,9 @@ const Dashboard = () => {
 
     const handleUpdated = (updated) => {
       setItems((prev) =>
-        prev.map((row) => (row._id === updated._id ? updated : row))
+        prev
+          .map((row) => (row._id === updated._id ? updated : row))
+          .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
       );
       loadStats();
     };
@@ -155,7 +145,9 @@ const Dashboard = () => {
 
   const handleRowUpdated = (updated) => {
     setItems((prev) =>
-      prev.map((row) => (row._id === updated._id ? updated : row))
+      prev
+        .map((row) => (row._id === updated._id ? updated : row))
+        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
     );
     loadStats();
   };
@@ -238,21 +230,6 @@ const Dashboard = () => {
           <Logo className="text-xl" />
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-                isLive
-                  ? 'bg-green-50 text-green-700 border-green-200'
-                  : 'bg-red-50 text-red-700 border-red-200'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isLive ? 'bg-green-500' : 'bg-red-500'
-                }`}
-              />
-              {isLive ? 'Realtime Sync: Online' : 'Realtime Sync: Offline'}
-            </span>
-
             <Button
               variant="secondary"
               onClick={() => setActivityOpen(true)}
@@ -353,7 +330,7 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-border bg-gray-50/70">
+                <tr className="border-b border-border bg-gray-50/70 whitespace-nowrap">
                   <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                     Name
                   </th>

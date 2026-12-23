@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { updateEquipment } from '../../api/equipment';
 import DropDown from '../ui/DropDown';
@@ -9,6 +9,13 @@ const STATUS_STYLES = {
   'In Use': 'bg-blue-50 text-blue-700 border-blue-200',
   Maintenance: 'bg-amber-50 text-amber-700 border-amber-200',
   'Out of Service': 'bg-red-50 text-red-700 border-red-200',
+};
+
+const ROW_HIGHLIGHT_STYLES = {
+  Available: 'bg-green-50/70',
+  'In Use': 'bg-blue-50/70',
+  Maintenance: 'bg-amber-50/70',
+  'Out of Service': 'bg-red-50/70',
 };
 
 const formatUpdatedAt = (dateString) => {
@@ -29,6 +36,20 @@ const formatUpdatedAt = (dateString) => {
 const EquipmentRow = ({ item, onUpdated, onEdit, onDelete }) => {
   const [updating, setUpdating] = useState(false);
   const [rowError, setRowError] = useState('');
+  const [highlighted, setHighlighted] = useState(false);
+  const prevStatusRef = useRef(item.status);
+
+  useEffect(() => {
+    if (prevStatusRef.current === item.status) return;
+    prevStatusRef.current = item.status;
+    setHighlighted(true);
+
+    const timer = setTimeout(() => {
+      setHighlighted(false);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [item.status]);
 
   const handleStatusChange = async (nextStatus) => {
     setUpdating(true);
@@ -46,10 +67,26 @@ const EquipmentRow = ({ item, onUpdated, onEdit, onDelete }) => {
   };
 
   return (
-    <tr className="hover:bg-gray-50/60 transition-colors">
-      <td className="px-5 py-3.5 text-sm font-medium text-ink">{item.name}</td>
-      <td className="px-5 py-3.5 text-sm text-ink-muted">{item.type}</td>
-      <td className="px-5 py-3.5">
+    <tr
+      className={`transition-colors duration-500 ${
+        highlighted
+          ? ROW_HIGHLIGHT_STYLES[item.status] || 'bg-gray-50'
+          : 'hover:bg-gray-50/60'
+      }`}
+    >
+      <td
+        title={item.name}
+        className="px-5 py-3.5 text-sm font-medium text-ink max-w-[240px] truncate whitespace-nowrap"
+      >
+        {item.name}
+      </td>
+      <td
+        title={item.type}
+        className="px-5 py-3.5 text-sm text-ink-muted max-w-[140px] truncate whitespace-nowrap"
+      >
+        {item.type}
+      </td>
+      <td className="px-5 py-3.5 whitespace-nowrap">
         <div className="flex flex-col items-start gap-1">
           <DropDown
             variant="pill"
@@ -65,17 +102,20 @@ const EquipmentRow = ({ item, onUpdated, onEdit, onDelete }) => {
           {rowError && <span className="text-xs text-red-600">{rowError}</span>}
         </div>
       </td>
-      <td className="px-5 py-3.5">
-        <div className="text-sm font-medium text-ink">
+      <td className="px-5 py-3.5 whitespace-nowrap max-w-[180px]">
+        <div className="text-sm font-medium text-ink truncate">
           {formatUpdatedAt(item.updatedAt)}
         </div>
         {item.updatedBy?.name && (
-          <div className="text-xs text-ink-muted mt-0.5">
+          <div
+            title={item.updatedBy.name}
+            className="text-xs text-ink-muted mt-0.5 truncate"
+          >
             by {item.updatedBy.name}
           </div>
         )}
       </td>
-      <td className="px-5 py-3.5 text-right">
+      <td className="px-5 py-3.5 text-right whitespace-nowrap">
         <div className="inline-flex items-center gap-5">
           <button
             type="button"

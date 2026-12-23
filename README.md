@@ -2,7 +2,7 @@
 
 A full-stack app to track equipment (`name`, `type`, `status`) with MongoDB, live cross-tab WebSocket updates, cookie-based login, an activity log, and Docker support.
 
-**Demo Video:** [Watch the demo video (2–3 mins)](YOUR_DEMO_VIDEO_LINK_HERE)
+**Demo Video:** [Watch the demo video](https://youtu.be/6ulhwoJq-i0)
 
 ---
 
@@ -66,7 +66,7 @@ npm run dev
 ### Core
 - **Equipment CRUD:** Add, edit, delete, and list items (`name`, `type`, `status`) in MongoDB.
 - **Inline Status Updates:** Color-coded status dropdown directly in each table row with per-row loading/error state.
-- **Realtime Updates:** Broadcasts created, updated (name, type, or status), and deleted items live to every open tab over Socket.IO, with a live `Online` / `Offline` status pill.
+- **Realtime Updates:** Broadcasts created, updated (name, type, or status), and deleted items live to every open tab over Socket.IO.
 
 ### Extra
 - **Auth & Protected Routes:** Separate Login/Register pages, `bcryptjs` hashing, HTTP-only JWT cookies, logout, and session-verified route protection.
