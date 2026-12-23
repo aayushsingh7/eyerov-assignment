@@ -12,6 +12,7 @@ import {
 } from '../api/equipment';
 import Button from '../components/ui/Button';
 import DropDown from '../components/ui/DropDown';
+import Logo from '../components/ui/Logo';
 import Pagination from '../components/ui/Pagination';
 import ConfirmModal from '../components/equipment/ConfirmModal';
 import EquipmentModal, {
@@ -236,14 +237,7 @@ const Dashboard = () => {
     <div className="min-h-screen bg-surface-muted flex flex-col">
       <header className="bg-surface border-b border-border sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-brand text-white inline-flex items-center justify-center text-sm font-bold tracking-tight">
-              ER
-            </span>
-            <span className="text-base sm:text-lg font-bold tracking-tight text-ink">
-              EyeROV Equipment Tracker
-            </span>
-          </div>
+          <Logo className="text-xl" />
 
           <div className="flex items-center gap-3 sm:gap-4">
             <span

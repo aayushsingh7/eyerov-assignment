@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { loginUser } from '../api/auth';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import Logo from '../components/ui/Logo';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -35,13 +36,8 @@ const Login = () => {
   return (
     <main className="min-h-screen flex items-center justify-center p-6 bg-surface-muted">
       <div className="w-full max-w-[420px]">
-        <div className="flex items-center justify-center gap-2.5 mb-6">
-          <span className="w-8 h-8 rounded-lg bg-brand text-white inline-flex items-center justify-center text-sm font-bold tracking-tight">
-            ER
-          </span>
-          <span className="text-lg font-bold tracking-tight text-ink">
-            EyeROV Equipment Tracker
-          </span>
+        <div className="flex items-center justify-center mb-6">
+          <Logo className="text-2xl" />
         </div>
 
         <section className="card p-8">
