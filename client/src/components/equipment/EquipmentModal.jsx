@@ -40,8 +40,15 @@ const EquipmentModal = ({ isOpen, initialData, onClose, onSave, loading }) => {
 
   if (!isOpen) return null;
 
+  const hasChanges = isEditing
+    ? name.trim() !== (initialData.name || '') ||
+      type !== initialData.type ||
+      status !== initialData.status
+    : true;
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!hasChanges) return;
     if (!name.trim()) {
       setError('Equipment name is required.');
       return;
@@ -129,7 +136,11 @@ const EquipmentModal = ({ isOpen, initialData, onClose, onSave, loading }) => {
             <Button variant="secondary" onClick={onClose} disabled={loading}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={loading}>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={loading || !hasChanges}
+            >
               {loading
                 ? 'Saving...'
                 : isEditing
