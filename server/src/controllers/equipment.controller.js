@@ -49,7 +49,12 @@ export const addEquipment = async (req, res) => {
     if (!name || !type) {
       return res.status(400).json({ message: 'Name and type are required' });
     }
-    const item = await createEquipment({ name, type, status });
+    const item = await createEquipment({
+      name,
+      type,
+      status,
+      updatedBy: req.user._id,
+    });
     req.app.get('io')?.to('equipment').emit('equipment:created', item);
     return res.status(201).json(item);
   } catch (err) {
@@ -61,7 +66,12 @@ export const editEquipment = async (req, res) => {
   try {
     const { name, type, status } = req.body;
     const previous = await getEquipmentById(req.params.id);
-    const item = await updateEquipment(req.params.id, { name, type, status });
+    const item = await updateEquipment(req.params.id, {
+      name,
+      type,
+      status,
+      updatedBy: req.user._id,
+    });
     const io = req.app.get('io');
 
     if (io) {

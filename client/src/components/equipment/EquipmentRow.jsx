@@ -65,8 +65,15 @@ const EquipmentRow = ({ item, onUpdated, onEdit, onDelete }) => {
           {rowError && <span className="text-xs text-red-600">{rowError}</span>}
         </div>
       </td>
-      <td className="px-5 py-3.5 text-sm text-ink-muted">
-        {formatUpdatedAt(item.updatedAt)}
+      <td className="px-5 py-3.5">
+        <div className="text-sm font-medium text-ink">
+          {formatUpdatedAt(item.updatedAt)}
+        </div>
+        {item.updatedBy?.name && (
+          <div className="text-xs text-ink-muted mt-0.5">
+            by {item.updatedBy.name}
+          </div>
+        )}
       </td>
       <td className="px-5 py-3.5 text-right">
         <div className="inline-flex items-center gap-5">

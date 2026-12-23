@@ -36,6 +36,7 @@ export const getAllEquipment = async ({
 
   const [items, total] = await Promise.all([
     Equipment.find(filter)
+      .populate('updatedBy', 'name email')
       .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(parsedLimit),
@@ -68,7 +69,7 @@ export const getEquipmentStats = async () => {
 
 export const getEquipmentById = async (id) => {
   validateId(id);
-  const item = await Equipment.findById(id);
+  const item = await Equipment.findById(id).populate('updatedBy', 'name email');
   if (!item) {
     const error = new Error('Equipment not found');
     error.statusCode = 404;
@@ -77,22 +78,27 @@ export const getEquipmentById = async (id) => {
   return item;
 };
 
-export const createEquipment = async ({ name, type, status }) => {
-  return Equipment.create({ name, type, status });
+export const createEquipment = async ({ name, type, status, updatedBy }) => {
+  const item = await Equipment.create({ name, type, status, updatedBy });
+  return item.populate('updatedBy', 'name email');
 };
 
-export const updateEquipment = async (id, { name, type, status }) => {
+export const updateEquipment = async (
+  id,
+  { name, type, status, updatedBy }
+) => {
   validateId(id);
 
   const updates = {};
   if (name !== undefined) updates.name = name;
   if (type !== undefined) updates.type = type;
   if (status !== undefined) updates.status = status;
+  if (updatedBy !== undefined) updates.updatedBy = updatedBy;
 
   const item = await Equipment.findByIdAndUpdate(id, updates, {
     new: true,
     runValidators: true,
-  });
+  }).populate('updatedBy', 'name email');
 
   if (!item) {
     const error = new Error('Equipment not found');

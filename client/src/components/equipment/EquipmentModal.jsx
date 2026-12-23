@@ -109,6 +109,20 @@ const EquipmentModal = ({ isOpen, initialData, onClose, onSave, loading }) => {
             />
           </div>
 
+          {isEditing && initialData?.updatedBy && (
+            <div className="rounded-md bg-surface-muted border border-border px-3 py-2.5">
+              <p className="text-xs font-medium text-ink-muted">
+                Last Updated By
+              </p>
+              <p className="text-sm font-medium text-ink mt-0.5">
+                {initialData.updatedBy.name}
+              </p>
+              <p className="text-xs text-ink-muted">
+                {initialData.updatedBy.email}
+              </p>
+            </div>
+          )}
+
           {error && <div className="alert-error">{error}</div>}
 
           <div className="flex items-center justify-end gap-3 mt-2">

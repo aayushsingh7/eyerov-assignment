@@ -18,6 +18,11 @@ const equipmentSchema = new mongoose.Schema(
       enum: ['Available', 'In Use', 'Maintenance', 'Out of Service'],
       default: 'Available',
     },
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
   },
   { timestamps: true }
 );
