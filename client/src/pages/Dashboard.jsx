@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiLogOut, FiPlus, FiSearch } from 'react-icons/fi';
 import { logoutUser } from '../api/auth';
+import { socket } from '../lib/socket';
 import {
   createEquipment,
   deleteEquipment,
@@ -37,7 +38,7 @@ const Dashboard = () => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [isLive] = useState(false);
+  const [isLive, setIsLive] = useState(socket.connected);
 
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -51,6 +52,25 @@ const Dashboard = () => {
 
   const [deletingItem, setDeletingItem] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+    useEffect(() => {
+    // socket.io
+    const handleConnect = () => setIsLive(true);
+    const handleDisconnect = () => setIsLive(false);
+
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
+    socket.on('connect_error', handleDisconnect);
+
+    socket.connect();
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
+      socket.off('connect_error', handleDisconnect);
+      socket.disconnect();
+    };
+  }, []);
 
   const loadStats = useCallback(async () => {
     try {
