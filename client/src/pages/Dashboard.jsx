@@ -1,6 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiEdit2, FiLogOut, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
+import { FiLogOut, FiPlus, FiSearch } from 'react-icons/fi';
+import { logoutUser } from '../api/auth';
+import {
+  createEquipment,
+  deleteEquipment,
+  fetchEquipment,
+  fetchEquipmentStats,
+  updateEquipment,
+} from '../api/equipment';
 import Button from '../components/ui/Button';
 import DropDown from '../components/ui/DropDown';
 import ConfirmModal from '../components/equipment/ConfirmModal';
@@ -8,71 +16,156 @@ import EquipmentModal, {
   STATUS_OPTIONS,
   TYPE_OPTIONS,
 } from '../components/equipment/EquipmentModal';
+import EquipmentRow from '../components/equipment/EquipmentRow';
 
-const STATUS_STYLES = {
-  Available: 'bg-green-50 text-green-700 border-green-200',
-  'In Use': 'bg-blue-50 text-blue-700 border-blue-200',
-  Maintenance: 'bg-amber-50 text-amber-700 border-amber-200',
-  'Out of Service': 'bg-red-50 text-red-700 border-red-200',
-};
-
-const demoData = [
-  {
-    _id: '1',
-    name: 'BlueROV Thruster T200',
-    type: 'Thruster',
-    status: 'Available',
-    updatedAt: '2 mins ago',
-  },
-  {
-    _id: '2',
-    name: '4K Underwater Camera',
-    type: 'Camera',
-    status: 'In Use',
-    updatedAt: '14 mins ago',
-  },
-  {
-    _id: '3',
-    name: 'Depth Pressure Sensor',
-    type: 'Sensor',
-    status: 'Maintenance',
-    updatedAt: '1 hour ago',
-  },
-  {
-    _id: '4',
-    name: 'Tether Reel 150m',
-    type: 'Tether',
-    status: 'Out of Service',
-    updatedAt: 'Yesterday',
-  },
-];
+const PAGE_LIMIT = 10;
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [items] = useState(demoData);
+  const [items, setItems] = useState([]);
+  const [stats, setStats] = useState({
+    total: 0,
+    available: 0,
+    inUse: 0,
+    maintenance: 0,
+  });
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_LIMIT,
+    total: 0,
+    totalPages: 1,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [isLive] = useState(false);
 
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [page, setPage] = useState(1);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [saving, setSaving] = useState(false);
+
   const [deletingItem, setDeletingItem] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const handleStatusChange = () => {};
+  const loadStats = useCallback(async () => {
+    try {
+      const data = await fetchEquipmentStats();
+      setStats(data);
+    } catch {
+      return;
+    }
+  }, []);
 
-  const handleSave = () => {
-    setModalOpen(false);
-    setEditingItem(null);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const loadEquipment = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await fetchEquipment({
+        search: debouncedSearch,
+        type: typeFilter,
+        status: statusFilter,
+        page,
+        limit: PAGE_LIMIT,
+      });
+      setItems(data.items || []);
+      if (data.pagination) {
+        setPagination(data.pagination);
+      }
+    } catch (err) {
+      setError(err.message || 'Could not load equipment.');
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedSearch, typeFilter, statusFilter, page]);
+
+  useEffect(() => {
+    loadEquipment();
+  }, [loadEquipment]);
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
+  const handleRowUpdated = (updated) => {
+    setItems((prev) =>
+      prev.map((row) => (row._id === updated._id ? updated : row))
+    );
+    loadStats();
   };
 
-  const handleDelete = () => {
-    setDeletingItem(null);
+  const handleSave = async (payload) => {
+    setSaving(true);
+    setError('');
+    try {
+      if (editingItem) {
+        await updateEquipment(editingItem._id, payload);
+      } else {
+        await createEquipment(payload);
+      }
+      setModalOpen(false);
+      setEditingItem(null);
+      await Promise.all([loadEquipment(), loadStats()]);
+    } catch (err) {
+      setError(err.message || 'Could not save equipment.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleLogout = () => {
-    navigate('/login');
+  const handleDelete = async () => {
+    if (!deletingItem) return;
+    setDeleting(true);
+    setError('');
+    try {
+      await deleteEquipment(deletingItem._id);
+      setDeletingItem(null);
+      if (items.length === 1 && page > 1) {
+        setPage((prev) => prev - 1);
+      } else {
+        await loadEquipment();
+      }
+      await loadStats();
+    } catch (err) {
+      setError(err.message || 'Could not delete equipment.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } finally {
+      navigate('/login');
+    }
+  };
+
+  const handleSearchChange = (e) => {
+    setSearch(e.target.value);
+  };
+
+  const handleTypeChange = (value) => {
+    setTypeFilter(value);
+    setPage(1);
+  };
+
+  const handleStatusFilterChange = (value) => {
+    setStatusFilter(value);
+    setPage(1);
   };
 
   const openAddModal = () => {
@@ -83,15 +176,6 @@ const Dashboard = () => {
   const openEditModal = (item) => {
     setEditingItem(item);
     setModalOpen(true);
-  };
-
-  const filteredItems = items;
-
-  const stats = {
-    total: 0,
-    available: 0,
-    inUse: 0,
-    maintenance: 0,
   };
 
   return (
@@ -175,7 +259,7 @@ const Dashboard = () => {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={handleSearchChange}
                 placeholder="Search equipment..."
                 className="input pl-9 py-2 text-sm"
               />
@@ -183,7 +267,7 @@ const Dashboard = () => {
 
             <DropDown
               value={typeFilter}
-              onChange={setTypeFilter}
+              onChange={handleTypeChange}
               options={TYPE_OPTIONS}
               placeholder="All Types"
               className="w-full sm:w-40"
@@ -191,7 +275,7 @@ const Dashboard = () => {
 
             <DropDown
               value={statusFilter}
-              onChange={setStatusFilter}
+              onChange={handleStatusFilterChange}
               options={STATUS_OPTIONS}
               placeholder="All Statuses"
               className="w-full sm:w-44"
@@ -207,6 +291,8 @@ const Dashboard = () => {
             Add Equipment
           </Button>
         </section>
+
+        {error && <div className="alert-error mb-4">{error}</div>}
 
         <section className="card overflow-hidden">
           <div className="overflow-x-auto">
@@ -231,70 +317,69 @@ const Dashboard = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filteredItems.length === 0 ? (
+                {loading ? (
                   <tr>
                     <td
                       colSpan={5}
                       className="px-5 py-12 text-center text-sm text-ink-muted"
                     >
-                      {items.length === 0
-                        ? 'No equipment added yet. Click "Add Equipment" to get started.'
-                        : 'No equipment matches your current search or filters.'}
+                      Loading equipment...
+                    </td>
+                  </tr>
+                ) : items.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-5 py-12 text-center text-sm text-ink-muted"
+                    >
+                      {debouncedSearch || typeFilter !== 'All' || statusFilter !== 'All'
+                        ? 'No equipment matches your current search or filters.'
+                        : 'No equipment added yet. Click "Add Equipment" to get started.'}
                     </td>
                   </tr>
                 ) : (
-                  filteredItems.map((item) => (
-                    <tr
+                  items.map((item) => (
+                    <EquipmentRow
                       key={item._id}
-                      className="hover:bg-gray-50/60 transition-colors"
-                    >
-                      <td className="px-5 py-3.5 text-sm font-medium text-ink">
-                        {item.name}
-                      </td>
-                      <td className="px-5 py-3.5 text-sm text-ink-muted">
-                        {item.type}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <DropDown
-                          variant="pill"
-                          value={item.status}
-                          options={STATUS_OPTIONS}
-                          onChange={(next) => handleStatusChange(item._id, next)}
-                          className={
-                            STATUS_STYLES[item.status] ||
-                            'bg-gray-50 text-gray-700 border-gray-200'
-                          }
-                        />
-                      </td>
-                      <td className="px-5 py-3.5 text-sm text-ink-muted">
-                        {item.updatedAt || '—'}
-                      </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(item)}
-                            className="inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-brand cursor-pointer"
-                          >
-                            <FiEdit2 size={14} />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeletingItem(item)}
-                            className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700 cursor-pointer"
-                          >
-                            <FiTrash2 size={14} />
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                      item={item}
+                      onUpdated={handleRowUpdated}
+                      onEdit={openEditModal}
+                      onDelete={setDeletingItem}
+                    />
                   ))
                 )}
               </tbody>
             </table>
           </div>
+
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between px-5 py-3 border-t border-border bg-gray-50/40">
+              <p className="text-sm text-ink-muted">
+                Page {pagination.page} of {pagination.totalPages} ({pagination.total}{' '}
+                items)
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                  disabled={page <= 1 || loading}
+                  className="py-1.5 px-3 text-sm"
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setPage((prev) => Math.min(pagination.totalPages, prev + 1))
+                  }
+                  disabled={page >= pagination.totalPages || loading}
+                  className="py-1.5 px-3 text-sm"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </section>
       </main>
 
@@ -306,6 +391,7 @@ const Dashboard = () => {
           setEditingItem(null);
         }}
         onSave={handleSave}
+        loading={saving}
       />
 
       <ConfirmModal
@@ -318,6 +404,7 @@ const Dashboard = () => {
         }
         onCancel={() => setDeletingItem(null)}
         onConfirm={handleDelete}
+        loading={deleting}
       />
     </div>
   );
