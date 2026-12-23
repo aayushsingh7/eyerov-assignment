@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiLogOut, FiPlus, FiSearch } from 'react-icons/fi';
+import { FiActivity, FiLogOut, FiPlus, FiSearch } from 'react-icons/fi';
 import { logoutUser } from '../api/auth';
 import { socket } from '../lib/socket';
 import {
@@ -12,12 +12,14 @@ import {
 } from '../api/equipment';
 import Button from '../components/ui/Button';
 import DropDown from '../components/ui/DropDown';
+import Pagination from '../components/ui/Pagination';
 import ConfirmModal from '../components/equipment/ConfirmModal';
 import EquipmentModal, {
   STATUS_OPTIONS,
   TYPE_OPTIONS,
 } from '../components/equipment/EquipmentModal';
 import EquipmentRow from '../components/equipment/EquipmentRow';
+import ActivityModal from '../components/activity/ActivityModal';
 
 const PAGE_LIMIT = 10;
 
@@ -33,7 +35,7 @@ const Dashboard = () => {
   const [pagination, setPagination] = useState({
     page: 1,
     limit: PAGE_LIMIT,
-    total: 0,
+    totalDocuments: 0,
     totalPages: 1,
   });
   const [loading, setLoading] = useState(true);
@@ -52,6 +54,7 @@ const Dashboard = () => {
 
   const [deletingItem, setDeletingItem] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
 
   useEffect(() => {
     // socket.io
@@ -260,6 +263,15 @@ const Dashboard = () => {
 
             <Button
               variant="secondary"
+              onClick={() => setActivityOpen(true)}
+              className="py-1.5 px-3 text-sm"
+            >
+              <FiActivity size={15} />
+              <span className="hidden sm:inline">Activity</span>
+            </Button>
+
+            <Button
+              variant="secondary"
               onClick={handleLogout}
               className="py-1.5 px-3 text-sm"
             >
@@ -403,34 +415,14 @@ const Dashboard = () => {
             </table>
           </div>
 
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between px-5 py-3 border-t border-border bg-gray-50/40">
-              <p className="text-sm text-ink-muted">
-                Page {pagination.page} of {pagination.totalPages} ({pagination.total}{' '}
-                items)
-              </p>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                  disabled={page <= 1 || loading}
-                  className="py-1.5 px-3 text-sm"
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    setPage((prev) => Math.min(pagination.totalPages, prev + 1))
-                  }
-                  disabled={page >= pagination.totalPages || loading}
-                  className="py-1.5 px-3 text-sm"
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.totalDocuments}
+            itemLabel="items"
+            onPageChange={setPage}
+            disabled={loading}
+          />
         </section>
       </main>
 
@@ -456,6 +448,11 @@ const Dashboard = () => {
         onCancel={() => setDeletingItem(null)}
         onConfirm={handleDelete}
         loading={deleting}
+      />
+
+      <ActivityModal
+        isOpen={activityOpen}
+        onClose={() => setActivityOpen(false)}
       />
     </div>
   );
