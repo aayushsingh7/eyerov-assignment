@@ -90,11 +90,11 @@ const ActivityModal = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-0 min-[450px]:p-4"
       onClick={handleClose}
     >
       <div
-        className="card w-full max-w-xl h-full max-h-[90vh] flex flex-col overflow-hidden"
+        className="card rounded-none min-[450px]:rounded-xl w-full max-w-none min-[450px]:max-w-xl h-screen max-h-screen min-[450px]:h-full min-[450px]:max-h-[90vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
