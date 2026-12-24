@@ -226,7 +226,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-surface-muted flex flex-col">
       <header className="bg-surface border-b border-border sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-3 min-[450px]:px-6 h-16 flex items-center justify-between gap-4">
           <Logo className="text-xl" />
 
           <div className="flex items-center gap-3 sm:gap-4">
@@ -251,27 +251,27 @@ const Dashboard = () => {
         </div>
       </header>
 
-      <main className="max-w-6xl w-full mx-auto px-6 py-8 flex-1">
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="card p-5">
+      <main className="max-w-6xl w-full mx-auto px-3 min-[450px]:px-6 py-5 min-[450px]:py-8 flex-1">
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 min-[450px]:gap-4 mb-5 min-[450px]:mb-6">
+          <div className="card p-3.5 min-[450px]:p-5">
             <p className="text-sm font-medium text-ink-muted">Total Equipment</p>
             <p className="text-3xl font-bold tracking-tight text-ink mt-2">
               {stats.total}
             </p>
           </div>
-          <div className="card p-5">
+          <div className="card p-3.5 min-[450px]:p-5">
             <p className="text-sm font-medium text-ink-muted">Available</p>
             <p className="text-3xl font-bold tracking-tight text-ink mt-2">
               {stats.available}
             </p>
           </div>
-          <div className="card p-5">
+          <div className="card p-3.5 min-[450px]:p-5">
             <p className="text-sm font-medium text-ink-muted">In Use</p>
             <p className="text-3xl font-bold tracking-tight text-ink mt-2">
               {stats.inUse}
             </p>
           </div>
-          <div className="card p-5">
+          <div className="card p-3.5 min-[450px]:p-5">
             <p className="text-sm font-medium text-ink-muted">
               Maintenance / Out
             </p>
