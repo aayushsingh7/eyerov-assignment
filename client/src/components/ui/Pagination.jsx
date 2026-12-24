@@ -3,8 +3,6 @@ import Button from './Button';
 const Pagination = ({
   page,
   totalPages,
-  total,
-  itemLabel = 'items',
   onPageChange,
   disabled = false,
   className = '',
@@ -17,7 +15,6 @@ const Pagination = ({
     >
       <p className="text-sm text-ink-muted">
         Page {page} of {totalPages}
-        {total !== undefined ? ` (${total} ${itemLabel})` : ''}
       </p>
       <div className="flex items-center gap-2">
         <Button
